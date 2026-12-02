@@ -4,3 +4,6 @@
 __pycache__/
 node_modules/
 .vscode/
+.venv/
+id_rsa*
+id_ed25519*

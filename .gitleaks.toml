@@ -1,0 +1,12 @@
+[extend]
+useDefault = true # залишаємо всі стандартні правила
+
+[[rules]]
+id = "archaeologist-maps-key"
+description = "Ключ API сервісу карт проєкту Цифровий археолог"
+regex = '''\bARCH[A-Z0-9]{36}\b'''
+keywords = ["arch"] # швидкий попередній фільтр (порівняння без урахування регістру)
+
+[allowlist]
+description = "Документація з прикладами"
+paths = ['''docs/examples/.*''']
