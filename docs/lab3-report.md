@@ -54,4 +54,4 @@ pytest --cov=src --cov-branch --cov-report=term-missing --cov-fail-under=90
 ## Репозиторій і PR
 
 Репозиторій проєкту: https://github.com/YelyzavetaSolovei/digital-archaeologist  
-Гілка лабораторної 3: `feature/lab3-module-testing` (локальна). PR ще не відкрито; звіт буде доповнено посиланням після публікації гілки.
+Гілка лабораторної 3: `feature/lab3-module-testing`. [PR #4](https://github.com/YelyzavetaSolovei/digital-archaeologist/pull/4).
