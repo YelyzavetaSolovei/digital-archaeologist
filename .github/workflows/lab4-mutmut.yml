@@ -30,14 +30,34 @@ jobs:
           set +e
           mutmut run 2>&1 | tee mutmut-run.txt
           run_status=${PIPESTATUS[0]}
+          mutmut results --all 2>&1 | tee mutmut-all-results.txt
+          all_status=${PIPESTATUS[0]}
           mutmut results 2>&1 | tee mutmut-results.txt
           results_status=${PIPESTATUS[0]}
+          killed=$(grep -cE '^ *archaeologist\.dating\..*: killed$' mutmut-all-results.txt || true)
+          survived=$(grep -cE '^ *archaeologist\.dating\..*: survived$' mutmut-all-results.txt || true)
+          eligible=$((killed + survived))
+          if [ "$eligible" -gt 0 ]; then
+            score=$(awk -v k="$killed" -v n="$eligible" 'BEGIN { printf "%.2f", 100*k/n }')
+          else
+            score="unavailable"
+          fi
+          survivors=$(grep -E '^ *archaeologist\.dating\..*: survived$' mutmut-results.txt | cut -d: -f1)
           {
             echo '## mutmut run'
             echo "Run exit code: ${run_status}"
+            echo "All-results exit code: ${all_status}"
             echo "Results exit code: ${results_status}"
-            cat mutmut-results.txt
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "Dating mutation score: ${score}% (${killed}/${eligible} killed; ${survived} survived)"
+            echo
+            echo '### Dating mutant statuses'
+            grep -E '^ *archaeologist\.dating\..*: ' mutmut-all-results.txt || true
+            echo
+            echo '### Surviving dating mutant diffs'
+            for mutant in $survivors; do
+              mutmut show "$mutant"
+            done
+          } | tee mutmut-survivor-diffs.txt >> "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Upload mutation logs
         if: always()
@@ -46,7 +66,9 @@ jobs:
           name: lab4-mutmut-results
           path: |
             mutmut-run.txt
+            mutmut-all-results.txt
             mutmut-results.txt
+            mutmut-survivor-diffs.txt
             mutants/
             .mutmut-cache/
           if-no-files-found: warn
