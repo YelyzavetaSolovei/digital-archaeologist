@@ -4,3 +4,9 @@
 __pycache__/
 node_modules/
 .vscode/
+.coverage*
+.pytest_cache/
+.pytest-lab4-tmp/
+.venv/
+mutants/
+.mutmut-cache/

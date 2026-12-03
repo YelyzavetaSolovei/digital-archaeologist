@@ -37,26 +37,44 @@ def test_uncertainty_decision_boundary(age, uncertainty, expected_status):
 
 @pytest.mark.parametrize("age", [-1, 50_001])
 def test_rejects_age_outside_radiocarbon_range(age):
-    with pytest.raises(ValueError, match="between 0 and 50000"):
+    with pytest.raises(ValueError) as error:
         classify_dating(age, 0)
+    assert str(error.value) == "age_years must be between 0 and 50000"
 
 
-@pytest.mark.parametrize("uncertainty", [-0.1, float("inf"), float("nan")])
-def test_rejects_invalid_uncertainty(uncertainty):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize(
+    ("uncertainty", "expected_message"),
+    [
+        (-0.1, "uncertainty_years cannot be negative"),
+        (float("inf"), "uncertainty_years must be finite"),
+        (float("nan"), "uncertainty_years must be finite"),
+    ],
+)
+def test_rejects_invalid_uncertainty(uncertainty, expected_message):
+    with pytest.raises(ValueError) as error:
         classify_dating(100, uncertainty)
+    assert str(error.value) == expected_message
 
 
-@pytest.mark.parametrize("age", [True, "100", float("inf"), float("nan")])
-def test_rejects_invalid_age_type_or_value(age):
-    expected_error = TypeError if isinstance(age, (bool, str)) else ValueError
-    with pytest.raises(expected_error):
+@pytest.mark.parametrize(
+    ("age", "expected_error", "expected_message"),
+    [
+        (True, TypeError, "age_years must be a number"),
+        ("100", TypeError, "age_years must be a number"),
+        (float("inf"), ValueError, "age_years must be finite"),
+        (float("nan"), ValueError, "age_years must be finite"),
+    ],
+)
+def test_rejects_invalid_age_type_or_value(age, expected_error, expected_message):
+    with pytest.raises(expected_error) as error:
         classify_dating(age, 0)
+    assert str(error.value) == expected_message
 
 
 def test_rejects_boolean_uncertainty():
-    with pytest.raises(TypeError, match="uncertainty_years must be a number"):
+    with pytest.raises(TypeError) as error:
         classify_dating(100, True)
+    assert str(error.value) == "uncertainty_years must be a number"
 
 
 def test_returns_complete_assessment():
@@ -82,16 +100,18 @@ def test_mock_verifies_external_service_invocation():
 @pytest.mark.parametrize("sample_id", ["", "   ", None])
 def test_invalid_sample_id_does_not_call_service(sample_id):
     laboratory = Mock()
-    with pytest.raises(ValueError, match="non-empty string"):
+    with pytest.raises(ValueError) as error:
         assess_sample(sample_id, laboratory)
+    assert str(error.value) == "sample_id must be a non-empty string"
     laboratory.measure.assert_not_called()
 
 
 def test_rejects_unexpected_service_response():
     laboratory = Mock()
     laboratory.measure.return_value = {"age": 100}
-    with pytest.raises(TypeError, match="must return a Measurement"):
+    with pytest.raises(TypeError) as error:
         assess_sample("specimen-7", laboratory)
+    assert str(error.value) == "laboratory must return a Measurement"
     laboratory.measure.assert_called_once_with("specimen-7")
 
 
