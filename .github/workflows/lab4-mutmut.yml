@@ -30,7 +30,7 @@ jobs:
           set +e
           mutmut run 2>&1 | tee mutmut-run.txt
           run_status=${PIPESTATUS[0]}
-          mutmut results --all 2>&1 | tee mutmut-all-results.txt
+          mutmut results --all true 2>&1 | tee mutmut-all-results.txt
           all_status=${PIPESTATUS[0]}
           mutmut results 2>&1 | tee mutmut-results.txt
           results_status=${PIPESTATUS[0]}
