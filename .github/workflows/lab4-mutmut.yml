@@ -1,0 +1,52 @@
+name: Lab 4 mutation tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/lab4-mutation-api-load
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project and lab tools
+        run: python -m pip install -e '.[test,api,mutation]'
+      - name: Run unit and API tests
+        run: python -m pytest -q
+      - name: Run mutmut and save its results
+        shell: bash
+        run: |
+          set +e
+          mutmut run 2>&1 | tee mutmut-run.txt
+          run_status=${PIPESTATUS[0]}
+          mutmut results 2>&1 | tee mutmut-results.txt
+          results_status=${PIPESTATUS[0]}
+          {
+            echo '## mutmut run'
+            echo "Run exit code: ${run_status}"
+            echo "Results exit code: ${results_status}"
+            cat mutmut-results.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Upload mutation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-mutmut-results
+          path: |
+            mutmut-run.txt
+            mutmut-results.txt
+            mutants/
+            .mutmut-cache/
+          if-no-files-found: warn
