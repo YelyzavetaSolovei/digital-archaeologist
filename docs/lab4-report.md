@@ -8,7 +8,7 @@
 
 - Репозиторій: https://github.com/YelyzavetaSolovei/digital-archaeologist
 - Гілка: `feature/lab4-mutation-api-load`.
-- Pull request: буде додано після відкриття PR.
+- Pull request: [#5 — feat(lab4): mutation-tested API and load scenarios](https://github.com/YelyzavetaSolovei/digital-archaeologist/pull/5) (draft, base: `feature/lab3-module-testing`).
 
 ## Частина A. Мутаційне тестування
 
